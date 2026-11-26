@@ -8,6 +8,20 @@
       "when": 1788785580464,
       "tag": "0000_initial_users",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1795717245162,
+      "tag": "0001_flat_spiral",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1795717300278,
+      "tag": "0002_talented_lightspeed",
+      "breakpoints": true
     }
   ]
 }

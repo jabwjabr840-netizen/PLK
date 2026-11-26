@@ -1,14 +1,27 @@
 # سِتر — إدارة شهادات TLS
 
-React / Express / tRPC / Drizzle starter, adapted from the Sandbox web-db-user template.
+سِتر لوحة عربية لإدارة طلبات شهادات TLS حقيقية عبر ACME/Let’s Encrypt. يتطلب الإصدار نطاقًا عامًا يملكه المستخدم والتحقق منه بسجل DNS-01؛ إدخال اسم النطاق وحده لا يصدر شهادة. تحفظ اللوحة سجلات النطاقات والطلبات والتواريخ في MySQL مُدار، وتعزلها حسب حساب Manus المسجل.
 
-- `pnpm dev`: development server; honors `PORT` (default 3000).
-- `pnpm build` / `pnpm start`: build and serve `dist/index.js` and `dist/public/`.
-- `pnpm db:migrate`: apply checked-in migrations. `pnpm db:push`: generate and apply new schema changes.
-- `pnpm check` / `pnpm test`: types and application tests.
+## التشغيل والترحيلات
 
-Start with the Webdev skill's default-template guide. Platform login, storage, payments and service contracts live in its shared references; read the relevant capability before extending its helper.
+يستخدم المشروع React وExpress وtRPC وDrizzle. يشغّل `pnpm dev` خادم التطوير، ويبني `pnpm build` ملفات الواجهة والخادم، ويطبّق `pnpm db:migrate` الترحيلات المسجلة. أُضيف جدول `tls_certificates` المرتبط بجدول المستخدمين؛ لا تمس الترحيلات بيانات الجداول السابقة.
 
-`server/_core/publicConfig.ts` exposes only named public runtime values. Private keys stay server-side. The platform serves managed `/manus-storage/` assets; the application does not register a second proxy.
+## سر التشفير
 
-Platform configuration is readable and editable through `webdev.config`. Default settings are initial values, not enforced constraints. The agent may modify the files, commands and configuration or follow the flexible guide for another stack.
+قبل إصدار شهادة، اضبط `APP_ENCRYPTION_KEY` في Secrets الخاصة بالمشروع. يجب أن يكون مفتاحًا عشوائيًا بطول 32 بايت بصيغة Base64. يمكن توليده محليًا باستخدام `openssl rand -base64 32` وإدخاله عبر بطاقة السر الآمنة. لا تضع القيمة في ملفات المشروع أو المستودع أو المحادثة. استخدم قيمة مستقلة لكل بيئة، واحتفظ بنسخة احتياطية آمنة؛ فقدانها يمنع فك تشفير المفاتيح الخاصة المحفوظة، وعندها يلزم إصدار شهادة جديدة.
+
+## إصدار شهادة
+
+سجّل الدخول بحساب Manus، ثم أضف نطاقًا عامًا وبريد تواصل، وأكد أنك تملكه أو مخول بإدارته. يتصل الخادم بواجهة ACME الإنتاجية لـ Let’s Encrypt ويعرض اسم سجل TXT وقيمته. أضفهما لدى مزود DNS كما يظهران تمامًا، وانتظر انتشار السجل، ثم اطلب التحقق. بعد قبول جهة الإصدار فقط، تظهر حالة الشهادة وتاريخ انتهاءها الفعلي، ويصبح تنزيل ملفات PEM متاحًا.
+
+ملف PEM يتضمن سلسلة الشهادة والمفتاح الخاص؛ نزّله فقط إلى جهاز موثوق واحفظه بصلاحيات مقيدة. التطبيق لا يغيّر إعدادات DNS نيابة عنك ولا يثبّت الشهادة على خادمك؛ اضبط خادم الويب وفق إجراءاته المعتادة واحمِ المفتاح الخاص من الوصول العام.
+
+## الصلاحية والتنبيه والتجديد
+
+مدة الشهادة العامة تحددها سياسة جهة الإصدار، ولا يستطيع الموقع فرض مدة مختلفة. يمكن ضبط عتبة المتابعة ونافذة بدء التجديد، وتظهر النطاقات القريبة من الانتهاء داخل لوحة التحكم مع زر لبدء طلب إصدار جديد. لا يرسل التطبيق حاليًا إشعارات بريدية ولا يجدد تلقائيًا ولا يدير DNS تلقائيًا؛ يتطلب كل طلب جديد تحقق DNS-01.
+
+## أوامر التحقق
+
+- `pnpm check` لفحص TypeScript.
+- `pnpm test` لاختبارات المشروع.
+- `pnpm build` لبناء الواجهة والخادم.
