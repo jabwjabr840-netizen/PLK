@@ -3,6 +3,7 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
 import { certificatesRouter } from "./routers/certificates";
+import { keysRouter } from "./routers/keys";
 
 export const appRouter = router({
   system: systemRouter,
@@ -15,6 +16,7 @@ export const appRouter = router({
     }),
   }),
   certificates: certificatesRouter,
+  keys: keysRouter,
 });
 
 export type AppRouter = typeof appRouter;

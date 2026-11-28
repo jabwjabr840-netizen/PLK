@@ -22,6 +22,13 @@
       "when": 1795717300278,
       "tag": "0002_talented_lightspeed",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1795877617666,
+      "tag": "0003_typical_mandroid",
+      "breakpoints": true
     }
   ]
 }
